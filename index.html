@@ -1,0 +1,547 @@
+<!-- 
+  SINGLE FILE SOURCE CODE - SAFEKEY PRO
+  Save this as .html and open in any browser.
+-->
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    
+    <title>SafeKey Pro</title>
+    <meta name="description" content="Securely generate and manage your passwords and notes.">
+    
+    <!-- Mobile Web App Settings -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#4f46e5">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            --bg-body: #eff6ff;
+            --surface: #ffffff;
+            --surface-secondary: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --header-bg: #4f46e5; 
+            --header-text: #ffffff; 
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+            --font-main: 'Outfit', sans-serif;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-body: #0f172a;
+                --surface: #1e293b;
+                --surface-secondary: #334155;
+                --text-main: #f1f5f9;
+                --text-muted: #94a3b8;
+                --border: #334155;
+                --header-bg: #1e293b;
+            }
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0;
+            font-family: var(--font-main);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            height: 75px;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 10;
+            background-color: var(--header-bg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding-top: env(safe-area-inset-top);
+        }
+
+        header h1 { 
+            font-size: 1.6rem; 
+            margin: 0; 
+            font-weight: 800; 
+            color: var(--header-text); 
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem 1.5rem 110px 1.5rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin: 0 0 0.8rem 0.5rem;
+            font-weight: 700;
+        }
+
+        .hero-display {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem 1rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-display::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--primary-gradient);
+        }
+
+        .password-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            word-break: break-all;
+            line-height: 1.2;
+            color: var(--text-main);
+            min-height: 2.4rem;
+            margin-bottom: 1.5rem;
+            user-select: text;
+        }
+        
+        .strength-container {
+            background: var(--surface-secondary);
+            border-radius: 12px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+        }
+        .strength-info { flex: 1; text-align: start; display: flex; flex-direction: column; }
+        .strength-title { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; }
+        .strength-val { font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+        
+        .strength-bars-track {
+            flex: 1; height: 6px; background: rgba(0,0,0,0.05); border-radius: 4px; overflow: hidden; display: flex;
+        }
+        .s-bar { flex: 1; margin-right: 2px; opacity: 0.1; transition: all 0.3s; background: var(--primary); }
+        .level-1 .s-bar:nth-child(1) { opacity: 1; background: var(--danger); }
+        .level-2 .s-bar:nth-child(1), .level-2 .s-bar:nth-child(2) { opacity: 1; background: var(--warning); }
+        .level-3 .s-bar:nth-child(1), .level-3 .s-bar:nth-child(2), .level-3 .s-bar:nth-child(3) { opacity: 1; background: var(--primary); }
+        .level-4 .s-bar { opacity: 1; background: var(--success); }
+
+        .actions-grid { 
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;
+        }
+        .action-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: var(--surface-secondary); border: 1px solid var(--border);
+            padding: 0.8rem; border-radius: var(--radius-lg);
+            color: var(--text-main); cursor: pointer; transition: all 0.2s;
+        }
+        .action-btn i { font-size: 1.2rem; margin-bottom: 0.4rem; }
+        .action-btn span { font-size: 0.7rem; font-weight: 600; }
+        .action-btn:active { transform: scale(0.95); background: var(--border); }
+        
+        .btn-generate {
+            width: 100%; background: var(--primary-gradient); color: white; border: none; padding: 1.2rem; border-radius: var(--radius-xl); font-size: 1.1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+            margin-bottom: 2rem;
+        }
+        .btn-generate:active { transform: scale(0.97); }
+
+        .slider-wrapper { padding: 0.5rem 0; }
+        .slider-header { display: flex; justify-content: space-between; margin-bottom: 1.2rem; align-items: center; }
+        .slider-val-badge { 
+            background: var(--primary); color: white; padding: 0.3rem 1rem; border-radius: 20px; font-weight: 800; font-size: 1rem; 
+        }
+        input[type="range"] {
+            width: 100%; height: 8px; background: var(--surface-secondary); border-radius: 4px; outline: none; -webkit-appearance: none; border: 1px solid var(--border);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); cursor: pointer; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .nav-container { position: fixed; bottom: 20px; left: 0; right: 0; display: flex; justify-content: center; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+        .floating-nav {
+            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.5); padding: 6px; border-radius: 30px; display: flex; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .nav-pill {
+            padding: 0.8rem 1.5rem; border-radius: 24px; border: none; background: none; color: var(--text-muted); font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s;
+        }
+        .nav-pill.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+
+        .toast {
+            position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: white; padding: 0.8rem 1.8rem; border-radius: 30px; font-size: 0.9rem; font-weight: 600; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 300; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1.5rem;
+        }
+        .modal-overlay.active { display: flex; animation: modalIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .modal-card {
+            background: var(--surface); border-radius: var(--radius-xl); padding: 2rem; width: 100%; max-width: 400px; box-shadow: var(--shadow); border: 1px solid var(--border); text-align: center;
+        }
+        .modal-card h2 { margin: 0 0 1rem 0; font-size: 1.25rem; font-weight: 800; color: var(--text-main); }
+        .modal-input {
+            width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-secondary); color: var(--text-main); font-family: var(--font-main); font-size: 1rem; outline: none; margin-bottom: 1.5rem; text-align: left;
+        }
+        .modal-input:focus { border-color: var(--primary); }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-btn { 
+            flex: 1; padding: 1rem; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.95rem; 
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-cancel { background: var(--surface-secondary); color: var(--text-muted); }
+        .btn-confirm { background: var(--primary-gradient); color: white; }
+        .btn-danger { background: var(--danger); color: white; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
+        .modal-btn:active { transform: scale(0.95); }
+
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Advanced Empty Vault Icon */
+        #empty-vault { text-align:center; padding: 5rem 1rem; color: var(--text-muted); display: none; }
+        .empty-icon-stack { position: relative; display: inline-block; margin-bottom: 1.5rem; }
+        .empty-icon-main { font-size: 4rem; color: var(--primary); opacity: 0.2; animation: iconPulse 2s infinite ease-in-out; }
+        .empty-icon-sub { position: absolute; bottom: 0; right: -5px; font-size: 1.5rem; color: var(--success); opacity: 0.6; }
+        @keyframes iconPulse { 0%, 100% { transform: scale(1); opacity: 0.2; } 50% { transform: scale(1.1); opacity: 0.3; } }
+
+        .saved-card {
+            background: var(--surface); border-radius: var(--radius-lg); padding: 1.2rem; margin-bottom: 1rem; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.8rem; box-shadow: var(--shadow);
+        }
+        .saved-pass-content { 
+            font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 600; color: var(--text-main); word-break: break-all; background: var(--surface-secondary); padding: 1rem; border-radius: 12px;
+        }
+        .btn-sm { padding: 0.6rem; border-radius: 10px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        .btn-copy-sm { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .btn-del-sm { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SafeKey Pro</h1>
+    </header>
+
+    <main>
+        <!-- Generator Screen -->
+        <div id="screen-generator" class="screen active">
+            <div class="hero-display">
+                <div id="password-output" class="password-text">...</div>
+                
+                <div class="strength-container">
+                    <div class="strength-info">
+                        <span class="strength-title">Strength</span>
+                        <span class="strength-val" id="strength-text">Weak</span>
+                    </div>
+                    <div class="strength-bars-track" id="strength-meter">
+                        <div class="s-bar"></div><div class="s-bar"></div><div class="s-bar"></div><div class="s-bar"></div>
+                    </div>
+                </div>
+
+                <div class="actions-grid">
+                    <button class="action-btn" id="action-copy">
+                        <i class="fa-regular fa-copy"></i><span>Copy</span>
+                    </button>
+                    <button class="action-btn" id="action-save">
+                        <i class="fa-regular fa-bookmark"></i><span>Save</span>
+                    </button>
+                    <button class="action-btn" id="action-hide">
+                        <i class="fa-regular fa-eye-slash" id="vis-icon"></i><span id="vis-text">Hide</span>
+                    </button>
+                </div>
+            </div>
+            
+            <button class="btn-generate" id="generate-btn">
+                <i class="fa-solid fa-rotate"></i> <span>Generate New</span>
+            </button>
+
+            <div class="section-header">Password Length</div>
+            <div class="card">
+                <div class="slider-wrapper">
+                    <div class="slider-header">
+                        <span style="font-weight: 600;">Characters</span>
+                        <span class="slider-val-badge" id="length-val">16</span>
+                    </div>
+                    <input type="range" id="length-slider" min="6" max="50" value="16">
+                </div>
+            </div>
+        </div>
+
+        <!-- Vault Screen -->
+        <div id="screen-vault" class="screen">
+            <div class="section-header">Vault Storage</div>
+            <div id="vault-list"></div>
+            <div id="empty-vault">
+                <div class="empty-icon-stack">
+                    <i class="fa-solid fa-shield-heart empty-icon-main"></i>
+                    <i class="fa-solid fa-lock empty-icon-sub"></i>
+                </div>
+                <h3 style="margin:0; font-weight:800; color:var(--text-main);">Vault is empty</h3>
+                <p style="margin:5px 0 0 0; font-size:0.9rem;">Generate and save passwords to see them here.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Save Title Modal -->
+    <div id="modal-save-overlay" class="modal-overlay">
+        <div class="modal-card">
+            <h2>Add Title</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">Enter a name for this password (e.g., Gmail, Instagram)</p>
+            <input type="text" id="modal-title-input" class="modal-input" placeholder="Title..." autocomplete="off">
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" id="modal-save-cancel">Cancel</button>
+                <button class="modal-btn btn-confirm" id="modal-save-confirm">Save Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (Advanced Redesign) -->
+    <div id="modal-delete-overlay" class="modal-overlay">
+        <div class="modal-card">
+            <div style="background:rgba(239, 68, 68, 0.1); color:var(--danger); width:70px; height:70px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem auto; font-size:1.8rem;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h2 style="color:var(--text-main);">Permanently Delete?</h2>
+            <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 2rem; line-height: 1.5;">This entry will be wiped from your storage forever. You cannot recover it once deleted.</p>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" id="modal-delete-cancel">
+                    <i class="fa-solid fa-xmark"></i> <span>No, Keep</span>
+                </button>
+                <button class="modal-btn btn-danger" id="modal-delete-confirm">
+                    <i class="fa-solid fa-trash-can"></i> <span>Yes, Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-container">
+        <div class="floating-nav">
+            <button class="nav-pill active" data-target="generator">
+                <i class="fa-solid fa-shield-halved"></i><span>Generator</span>
+            </button>
+            <button class="nav-pill" data-target="vault">
+                <i class="fa-solid fa-wallet"></i><span>Vault</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Copied!</div>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const state = {
+            output: '',
+            length: 16,
+            visible: true,
+            vault: JSON.parse(localStorage.getItem('skp_vault') || '[]'),
+            pendingDeleteIdx: null
+        };
+
+        function generate() {
+            const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
+            let ret = "";
+            const bytes = new Uint32Array(state.length);
+            window.crypto.getRandomValues(bytes);
+            for (let i = 0; i < state.length; i++) {
+                ret += charset[bytes[i] % charset.length];
+            }
+            state.output = ret;
+            updateUI();
+        }
+
+        function updateUI() {
+            $('password-output').textContent = state.visible ? state.output : '••••••••••••';
+            $('length-val').textContent = state.length;
+            
+            let score = 0;
+            if (state.length > 10) score++;
+            if (state.length > 15) score++;
+            if (/[!@#$%^&*()]/.test(state.output)) score++;
+            if (/[0-9]/.test(state.output)) score++;
+            
+            const meter = $('strength-meter');
+            const labels = ["Weak", "Fair", "Good", "Strong", "Excellent"];
+            const lvl = Math.min(4, score);
+            $('strength-text').textContent = labels[lvl];
+            meter.className = `strength-bars-track level-${lvl}`;
+        }
+
+        function showToast(text) {
+            const toast = $('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function copyText(txt) {
+            navigator.clipboard.writeText(txt).then(() => showToast("Copied!"));
+        }
+
+        function renderVault() {
+            const list = $('vault-list');
+            const empty = $('empty-vault');
+            list.innerHTML = '';
+            
+            if (state.vault.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+
+            state.vault.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'saved-card';
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:800; font-size:1.1rem; color:var(--primary);">${item.title}</span>
+                        <span style="font-size:0.7rem; color:var(--text-muted);">${item.date}</span>
+                    </div>
+                    <div class="saved-pass-content">${item.pass}</div>
+                    <div style="display:flex; gap:10px; justify-content:flex-end;">
+                        <button class="btn-sm btn-copy-sm" onclick="copyText('${item.pass}')"><i class="fa-solid fa-copy"></i></button>
+                        <button class="btn-sm btn-del-sm" onclick="promptDelete(${idx})"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // Delete Logic
+        window.promptDelete = (idx) => {
+            state.pendingDeleteIdx = idx;
+            $('modal-delete-overlay').classList.add('active');
+        };
+
+        $('modal-delete-cancel').onclick = () => {
+            $('modal-delete-overlay').classList.remove('active');
+            state.pendingDeleteIdx = null;
+        };
+
+        $('modal-delete-confirm').onclick = () => {
+            if (state.pendingDeleteIdx !== null) {
+                state.vault.splice(state.pendingDeleteIdx, 1);
+                localStorage.setItem('skp_vault', JSON.stringify(state.vault));
+                renderVault();
+                showToast("Deleted Permanently");
+            }
+            $('modal-delete-overlay').classList.remove('active');
+            state.pendingDeleteIdx = null;
+        };
+
+        // Save Logic
+        function openSaveModal() {
+            const isDuplicate = state.vault.some(item => item.pass === state.output);
+            if (isDuplicate) {
+                showToast("Already saved!");
+                return;
+            }
+            
+            $('modal-title-input').value = '';
+            $('modal-save-overlay').classList.add('active');
+            $('modal-title-input').focus();
+        }
+
+        function closeSaveModal() {
+            $('modal-save-overlay').classList.remove('active');
+        }
+
+        function confirmSave() {
+            const titleInput = $('modal-title-input').value.trim();
+            const title = titleInput || 'Untitled Entry';
+            
+            const entry = {
+                title: title,
+                pass: state.output,
+                date: new Date().toLocaleDateString()
+            };
+
+            state.vault.unshift(entry);
+            localStorage.setItem('skp_vault', JSON.stringify(state.vault));
+            closeSaveModal();
+            showToast("Saved to Vault!");
+        }
+
+        // Event Listeners
+        $('generate-btn').onclick = generate;
+        
+        $('length-slider').oninput = (e) => {
+            state.length = e.target.value;
+            generate();
+        };
+
+        $('action-copy').onclick = () => copyText(state.output);
+
+        $('action-hide').onclick = () => {
+            state.visible = !state.visible;
+            $('vis-icon').className = state.visible ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+            $('vis-text').textContent = state.visible ? 'Hide' : 'Show';
+            updateUI();
+        };
+
+        $('action-save').onclick = openSaveModal;
+        $('modal-save-cancel').onclick = closeSaveModal;
+        $('modal-save-confirm').onclick = confirmSave;
+        
+        $('modal-title-input').onkeydown = (e) => {
+            if (e.key === 'Enter') confirmSave();
+        };
+
+        document.querySelectorAll('.nav-pill').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const target = `screen-${btn.dataset.target}`;
+                $(target).classList.add('active');
+                
+                if (btn.dataset.target === 'vault') renderVault();
+            };
+        });
+
+        // Initialize
+        generate();
+    </script>
+</body>
+</html>
